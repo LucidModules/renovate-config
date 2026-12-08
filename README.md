@@ -6,6 +6,22 @@ it without a token. It holds rules only: no secrets, no runner.
 
 ## Presets
 
+Projects extend **`default`** only; it combines the presets below in the right order:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["https://raw.githubusercontent.com/LucidModules/renovate-config/master/default.json"]
+}
+```
+
+The raw URL avoids GitHub API rate limits on shared CI IPs.
+
+### `default`
+
+`lucidmodules-images`, then `security`. The order matters: `enabledManagers` is replaced, not merged, so
+`security` (which adds `composer` and `npm`) must come last.
+
 ### `lucidmodules-images`
 
 Keeps pinned `lucidmodules/*` image tags up to date:
@@ -21,16 +37,20 @@ Keeps pinned `lucidmodules/*` image tags up to date:
 - puts **minor/major** updates (PHP 8.5 → 8.6, Composer 2.10 → 2.11) in a separate MR that waits for review;
 - proposes only tags already published, with no cooldown, because these images *are* the security fix.
 
-Use it from a project's `renovate.json`:
+### `security`
 
-```json
-{
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["https://raw.githubusercontent.com/LucidModules/renovate-config/master/lucidmodules-images.json"]
-}
-```
+Composer and npm **security fixes only**, no ordinary version bumps:
 
-The raw URL avoids GitHub API rate limits on shared CI IPs.
+- checks `composer.lock` and `package-lock.json` against the [OSV](https://osv.dev) advisory database and opens
+  one MR per vulnerable package, updated to the lowest fixed version, labelled `security`, with no cooldown
+  (a known vulnerability shouldn't wait);
+- OSV covers **direct dependencies only**, so a weekly **lock file maintenance** MR (Monday before 04:00 UTC)
+  refreshes both lock files within the existing version constraints, which clears most advisories in indirect
+  dependencies;
+- a Maintainer merges both.
+
+Renovate downloads PHP/Composer/Node from GitHub to rebuild the lock files, so runners need a github.com token
+(`RENOVATE_GITHUB_COM_TOKEN`). Advisories with no fix are not reported here; the project's audit job does that.
 
 ## Runners
 
@@ -42,5 +62,5 @@ and GitLab token. This repo holds only the rules they share.
 A change here affects every project on every runner at its next run. Validate before merging:
 
 ```sh
-docker run --rm -v "$PWD":/w -w /w --entrypoint renovate-config-validator renovate/renovate:<version> lucidmodules-images.json
+docker run --rm -v "$PWD":/w -w /w --entrypoint renovate-config-validator renovate/renovate:<version> *.json
 ```

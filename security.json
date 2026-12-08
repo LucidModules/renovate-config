@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Composer/npm: only vulnerability fixes (OSV, direct dependencies), plus a weekly lock file refresh for indirect ones. See https://github.com/LucidModules/renovate-config",
+  "enabledManagers": ["custom.regex", "composer", "npm"],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["dependencies", "renovate", "security"]
+  },
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "No regular Composer/npm version updates: vulnerability fixes and lock file maintenance only.",
+      "matchManagers": ["composer", "npm"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest", "bump", "replacement", "rollback"],
+      "enabled": false
+    }
+  ]
+}
