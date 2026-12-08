@@ -10,6 +10,10 @@
   "lockFileMaintenance": {
     "enabled": true
   },
+  "dependencyDashboard": {
+    "enabled": true,
+    "osvVulnerabilitySummary": "unresolved"
+  },
   "packageRules": [
     {
       "description": "No regular Composer/npm version updates: vulnerability fixes and lock file maintenance only.",

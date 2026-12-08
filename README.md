@@ -48,6 +48,9 @@ Composer and npm **security fixes only**, no ordinary version bumps:
   refreshes both lock files within the existing version constraints, which clears most advisories in indirect
   dependencies;
 - a Maintainer merges both.
+- turns on the **Dependency Dashboard**: one issue per project, kept up to date by Renovate. It lists advisories
+  that have **no fix yet**, and has a checkbox to run lock file maintenance **now** instead of waiting for Monday
+  (tick it, then run the runner pipeline or wait for its next run).
 
 Renovate downloads PHP/Composer/Node from GitHub to rebuild the lock files, so runners need a github.com token
 (`RENOVATE_GITHUB_COM_TOKEN`). Advisories with no fix are not reported here; the project's audit job does that.
