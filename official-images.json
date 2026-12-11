@@ -58,6 +58,16 @@
       ]
     },
     {
+      "description": "Ubuntu: LTS releases only. Docker versioning would offer interim and development releases (24.10, 27.04); Renovate's ubuntu versioning treats those as unstable and skips them.",
+      "matchDepTypes": [
+        "official-image"
+      ],
+      "matchDepNames": [
+        "ubuntu"
+      ],
+      "versioning": "ubuntu"
+    },
+    {
       "description": "Datastores used as test services must match the version production runs: no major-version MRs.",
       "matchUpdateTypes": [
         "major"
