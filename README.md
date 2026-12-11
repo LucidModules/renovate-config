@@ -93,3 +93,19 @@ The Renovate service account of the infra repo's group needs **Reporter** on the
 
 Test locally (extraction only) by using the preset's contents as `renovate.json` in a scratch copy: a relative
 `"extends": ["./deploy.json"]` is rejected in repository config.
+
+## `official-images.json`: Docker official images
+
+Part of `default.json`. Keeps Docker's official images (node, postgres, redis, docker, …) current where they are
+pinned:
+
+- `public.ecr.aws/docker/library/<image>:<tag>` in `.gitlab-ci.yml` and compose files (CI pulls official images
+  from ECR Public: no Docker Hub rate limit on the CodeBuild IPs, no GitLab quota);
+- `FROM <image>:<tag>` / `FROM ${DOCKER_HUB}/<image>:<tag>` in Dockerfiles (e.g. the Node stage that builds the
+  front-end).
+
+Rules: third-party, so a release must be **7 days old** before an MR; patch and minor updates of all official images
+in a project come in **one MR** (*official Docker images*); a **major** gets its own MR; **postgres, redis, mysql,
+mariadb** get no major MRs at all, because test services must match the version production runs (upgrade them
+together with production by hand). Versions are looked up on Docker Hub (same images and digests as ECR Public,
+plus the release dates the 7-day rule needs; ECR Public has none).

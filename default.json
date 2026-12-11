@@ -3,6 +3,7 @@
   "description": "LucidModules default: lucidmodules/* image pins + Composer/npm security fixes. Projects extend only this. See https://github.com/LucidModules/renovate-config",
   "extends": [
     "https://raw.githubusercontent.com/LucidModules/renovate-config/master/lucidmodules-images.json",
+    "https://raw.githubusercontent.com/LucidModules/renovate-config/master/official-images.json",
     "https://raw.githubusercontent.com/LucidModules/renovate-config/master/security.json"
   ]
 }

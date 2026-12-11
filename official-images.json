@@ -1,0 +1,77 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Keep Docker official images (node, postgres, redis, …) pinned in Dockerfiles and CI files up to date. Third-party: 7 days old before an MR. See https://github.com/LucidModules/renovate-config",
+  "customManagers": [
+    {
+      "description": "public.ecr.aws/docker/library/<image>:<tag> in CI and compose files. CI pulls from ECR Public (no Docker Hub rate limit on the CodeBuild IPs); Renovate looks versions up on Docker Hub, which has the same official images and digests plus the release dates the 7-day minimum needs (ECR Public has none).",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)\\.gitlab-ci\\.ya?ml$/",
+        "/(^|/)\\.gitlab/ci/.+\\.ya?ml$/",
+        "/(^|/)(docker-)?compose[^/]*\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "public\\.ecr\\.aws/docker/library/(?<depName>[a-z0-9][a-z0-9._-]*):(?<currentValue>[0-9][\\w.-]*)"
+      ],
+      "packageNameTemplate": "docker.io/library/{{{depName}}}",
+      "datasourceTemplate": "docker",
+      "depTypeTemplate": "official-image"
+    },
+    {
+      "description": "Dockerfile FROM of an official image, optionally behind a registry prefix ARG: FROM node:22.12.0, FROM ${DOCKER_HUB}/node:22.12.0",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile[^/]*$/"
+      ],
+      "matchStrings": [
+        "FROM\\s+(?:\\$\\{?\\w+\\}?/)?(?<depName>[a-z0-9][a-z0-9._-]*):(?<currentValue>[0-9][\\w.-]*)"
+      ],
+      "packageNameTemplate": "docker.io/library/{{{depName}}}",
+      "datasourceTemplate": "docker",
+      "depTypeTemplate": "official-image"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Official images: third-party, so 7 days old before an MR; patch and minor together in one MR per project.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "minimumReleaseAge": "7 days",
+      "groupName": "official Docker images",
+      "labels": [
+        "dependencies",
+        "renovate"
+      ],
+      "matchDepTypes": [
+        "official-image"
+      ]
+    },
+    {
+      "description": "Major versions get their own MR (a new Node/Postgres/Redis major is a deliberate upgrade).",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": null,
+      "matchDepTypes": [
+        "official-image"
+      ]
+    },
+    {
+      "description": "Datastores used as test services must match the version production runs: no major-version MRs.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false,
+      "matchDepTypes": [
+        "official-image"
+      ],
+      "matchDepNames": [
+        "postgres",
+        "redis",
+        "mysql",
+        "mariadb"
+      ]
+    }
+  ]
+}
