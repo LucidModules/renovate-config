@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Deploy MRs for infra repos: an app's release tag pinned in Terraform/OpenTofu, marked by a comment on the line above: # renovate: deploy=<gitlab group>/<app project>. See https://github.com/LucidModules/renovate-config",
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "customManagers": [
+    {
+      "description": "<anything> = \"<tag>\" in .tf / .tfvars, below a # renovate: deploy=<project path> marker. Every pin of one app (staging + prod) lands in the same MR.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)[^/]+\\.tf$/",
+        "/(^|/)[^/]+\\.tfvars$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*deploy=(?<depName>[\\w.-]+(?:/[\\w.-]+)+)\\s*\\n[^\\n=]*=\\s*\"(?<currentValue>v?\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "datasourceTemplate": "gitlab-tags",
+      "registryUrlTemplate": "https://gitlab.com",
+      "versioningTemplate": "semver-coerced"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One deploy MR per app and release, staging and prod pins together. No cooldown: the release is ours and passed its pipeline. A human merges it and plays migrate-prod (lucid-ops/self-patching#22); auto-merge stays off until that is decided.",
+      "matchDatasources": [
+        "gitlab-tags"
+      ],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "separateMajorMinor": false,
+      "separateMinorPatch": false,
+      "separateMultipleMajor": false,
+      "minimumReleaseAge": null,
+      "automerge": false,
+      "branchTopic": "deploy-{{{depNameSanitized}}}",
+      "commitMessageAction": "Deploy",
+      "commitMessageTopic": "{{{depName}}}",
+      "commitMessageExtra": "{{{newValue}}}",
+      "labels": [
+        "deploy",
+        "renovate"
+      ]
+    }
+  ],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0
+}
