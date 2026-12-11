@@ -44,12 +44,14 @@ Composer and npm **security fixes only**, no ordinary version bumps:
 - checks `composer.lock` and `package-lock.json` against the [OSV](https://osv.dev) advisory database and opens
   one MR per vulnerable package, updated to the lowest fixed version, labelled `security`, with no cooldown
   (a known vulnerability shouldn't wait);
-- OSV covers **direct dependencies only**, so a weekly **lock file maintenance** MR (Monday before 04:00 UTC)
-  refreshes both lock files within the existing version constraints, which clears most advisories in indirect
-  dependencies;
+- OSV covers **direct dependencies only**, and it learns about PHP advisories days after Packagist (it copies
+  them from the GitHub Advisory Database once GitHub has reviewed them). So **lock file maintenance** runs every
+  weekday before 04:00 UTC: it refreshes both lock files within the existing version constraints and picks up
+  fixed releases whether or not OSV knows the advisory yet. 85% of releases of our dependencies land Monday to
+  Friday, so Monday's run covers the weekend. The project's daily `composer audit` (Packagist) is the alarm;
 - a Maintainer merges both.
 - turns on the **Dependency Dashboard**: one issue per project, kept up to date by Renovate. It lists advisories
-  that have **no fix yet**, and has a checkbox to run lock file maintenance **now** instead of waiting for Monday
+  that have **no fix yet**, and has a checkbox to run lock file maintenance **now** instead of waiting for the next weekday morning
   (tick it, then run the runner pipeline or wait for its next run).
 
 Renovate downloads PHP/Composer/Node from GitHub to rebuild the lock files, so runners need a github.com token
