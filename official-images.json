@@ -68,6 +68,19 @@
       "versioning": "ubuntu"
     },
     {
+      "description": "Ubuntu: no LTS-to-LTS MRs either. A new LTS also needs the apt source codenames changed (e.g. noble for the ondrej/php PPA and pgdg in Sail's Dockerfile) and a test build; a FROM-only bump breaks the image unnoticed. Done by hand (lucid-ops/self-patching#24).",
+      "matchDepTypes": [
+        "official-image"
+      ],
+      "matchDepNames": [
+        "ubuntu"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Datastores used as test services must match the version production runs: no major-version MRs.",
       "matchUpdateTypes": [
         "major"
