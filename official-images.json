@@ -68,7 +68,7 @@
       "versioning": "ubuntu"
     },
     {
-      "description": "Ubuntu: no LTS-to-LTS MRs either. A new LTS also needs the apt source codenames changed (e.g. noble for the ondrej/php PPA and pgdg in Sail's Dockerfile) and a test build; a FROM-only bump breaks the image unnoticed. Done by hand (lucid-ops/self-patching#24).",
+      "description": "Ubuntu: no LTS-to-LTS MRs either. A new LTS also needs the apt source codenames changed (e.g. noble for the ondrej/php PPA and pgdg in Sail's Dockerfile) and a test build; a FROM-only bump breaks the image unnoticed. Done by hand.",
       "matchDepTypes": [
         "official-image"
       ],

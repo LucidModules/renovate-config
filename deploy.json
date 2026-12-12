@@ -22,7 +22,7 @@
   ],
   "packageRules": [
     {
-      "description": "One deploy MR per app and release, staging and prod pins together. No cooldown: the release is ours and passed its pipeline. A human merges it and plays migrate-prod (lucid-ops/self-patching#22); auto-merge stays off until that is decided.",
+      "description": "One deploy MR per app and release, staging and prod pins together. No cooldown: the release is ours and passed its pipeline. A human merges it and runs the deploy jobs; auto-merge stays off.",
       "matchDatasources": [
         "gitlab-tags"
       ],
