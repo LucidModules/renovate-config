@@ -72,11 +72,11 @@ docker run --rm -v "$PWD":/w -w /w --entrypoint renovate-config-validator renova
 
 ## `deploy.json`: deploy MRs in infra repos
 
-For OpenTofu/Terraform repos that pin an app's release tag (lucid-ops/self-patching#22). Mark every pin of an
+For OpenTofu/Terraform repos that pin an app's release tag. Mark every pin of an
 app with a comment on the line above:
 
 ```hcl
-# renovate: deploy=grantona/grantona-laravel
+# renovate: deploy=<group>/<app>
 app_image_tag = "v0.65.0"
 ```
 
@@ -86,7 +86,7 @@ and extend the preset in the infra repo's `renovate.json`:
 { "extends": ["https://raw.githubusercontent.com/LucidModules/renovate-config/master/deploy.json"] }
 ```
 
-When the app project gets a new `vX.Y.Z` tag, Renovate opens one MR *Deploy grantona/grantona-laravel vX.Y.Z*
+When the app project gets a new `vX.Y.Z` tag, Renovate opens one MR *Deploy <group>/<app> vX.Y.Z*
 that bumps all of that app's pins (staging and prod) together. Only the custom regex manager is enabled, so
 providers and modules are left alone. A human merges it and runs the deploy jobs; nothing merges automatically.
 The Renovate service account of the infra repo's group needs **Reporter** on the app project to read its tags.
