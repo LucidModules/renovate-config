@@ -42,6 +42,13 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-frankenphp1\\.(?<build>\\d+)\\.(?<revision>\\d+)$"
     },
     {
+      "description": "PHP version first, then the New Relic agent's first two numbers (tags <php>-<agent>, e.g. 8.3.37-12.13.0.43). The default docker versioning reads -<agent> as a suffix and never offers a tag with another agent version.",
+      "matchPackageNames": [
+        "lucidmodules/docker-magento2-php-new-relic"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)\\.(?<revision>\\d+)\\.\\d+\\.\\d+$"
+    },
+    {
       "description": "Our images: no cooldown (they are the security fix). Patch updates go in one MR so every pin in a project moves together. A Maintainer merges it; automerge stays off until the system is proven safe for an automated account to merge.",
       "matchPackageNames": [
         "lucidmodules/**"
