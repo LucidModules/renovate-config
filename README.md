@@ -86,9 +86,14 @@ and extend the preset in the infra repo's `renovate.json`:
 { "extends": ["https://raw.githubusercontent.com/LucidModules/renovate-config/master/deploy.json"] }
 ```
 
-When the app project gets a new `vX.Y.Z` tag, Renovate opens one MR *Deploy <group>/<app> vX.Y.Z*
-that bumps all of that app's pins (staging and prod) together. Only the custom regex manager is enabled, so
-providers and modules are left alone. A human merges it and runs the deploy jobs; nothing merges automatically.
+When the app project gets a new `vX.Y.Z` tag, Renovate opens one MR per folder that pins the app,
+*Deploy <group>/<app> vX.Y.Z (<folder>)*, so staging and prod are merged and deployed separately. Only the
+custom regex manager is enabled, so providers and modules are left alone.
+
+A **patch** release pinned in a folder named `prod-<app>` (an app's own prod root) merges itself once the MR
+pipeline passes. Merging only lands the pin: the infra repo's CI decides whether it deploys without a person.
+Every other deploy MR (staging, shared roots, minor and major releases) waits for a human. For automatic merges
+the Renovate account needs the right to merge to the infra repo's default branch.
 The Renovate service account of the infra repo's group needs **Reporter** on the app project to read its tags.
 
 Test locally (extraction only) by using the preset's contents as `renovate.json` in a scratch copy: a relative
