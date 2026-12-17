@@ -6,7 +6,7 @@
   ],
   "customManagers": [
     {
-      "description": "<anything> = \"<tag>\" in .tf / .tfvars, below a # renovate: deploy=<project path> marker. Every pin of one app (staging + prod) lands in the same MR.",
+      "description": "<anything> = \"<tag>\" in .tf / .tfvars, below a # renovate: deploy=<project path> marker. Each folder's pin gets its own MR (see packageRules).",
       "customType": "regex",
       "managerFilePatterns": [
         "/(^|/)[^/]+\\.tf$/",
@@ -22,7 +22,7 @@
   ],
   "packageRules": [
     {
-      "description": "One deploy MR per app and release, staging and prod pins together. No cooldown: the release is ours and passed its pipeline. A human merges it and runs the deploy jobs; auto-merge stays off.",
+      "description": "One deploy MR per app, release and folder, so a staging pin and a prod pin are merged (and deployed) separately. No cooldown: the release is ours and passed its pipeline. Not merged automatically, except by the rule below.",
       "matchDatasources": [
         "gitlab-tags"
       ],
@@ -34,14 +34,32 @@
       "separateMultipleMajor": false,
       "minimumReleaseAge": null,
       "automerge": false,
-      "branchTopic": "deploy-{{{depNameSanitized}}}",
+      "branchTopic": "deploy-{{{depNameSanitized}}}-{{{parentDir}}}",
       "commitMessageAction": "Deploy",
       "commitMessageTopic": "{{{depName}}}",
-      "commitMessageExtra": "{{{newValue}}}",
+      "commitMessageExtra": "{{{newValue}}} ({{{parentDir}}})",
       "labels": [
         "deploy",
         "renovate"
       ]
+    },
+    {
+      "description": "Patch deploys of a pin in its own prod root (a folder named prod-<app>) merge themselves once the MR pipeline passes. Merging only lands the new pin; whether it is deployed without a person is decided by the infra repo's own CI gate. Staging pins, the shared prod root, minor and major releases keep waiting for a human.",
+      "matchDatasources": [
+        "gitlab-tags"
+      ],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "**/prod-*/*.tf"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
     }
   ],
   "dependencyDashboard": {
