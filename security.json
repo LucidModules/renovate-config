@@ -57,10 +57,28 @@
       ],
       "matchUpdateTypes": ["major", "minor", "patch"],
       "enabled": true,
-      "groupName": "dev tools (Composer)",
-      "rangeStrategy": "replace",
+      "groupName": "Composer dev tools",
       "minimumReleaseAge": "7 days",
       "schedule": ["* 0-3 1 * *"]
+    },
+    {
+      "description": "Pinned composer dev tools stay exact: an upgrade replaces the version, it never widens to a range.",
+      "matchManagers": ["composer"],
+      "matchPackageNames": [
+        "phpstan/phpstan",
+        "larastan/larastan",
+        "rector/rector",
+        "driftingly/rector-laravel",
+        "laravel/pint",
+        "infection/infection",
+        "phpat/phpat",
+        "knuckleswtf/scribe",
+        "nunomaduro/phpinsights",
+        "shipmonk/dead-code-detector",
+        "tomasvotruba/unused-public",
+        "pestphp/pest-plugin-type-coverage"
+      ],
+      "rangeStrategy": "replace"
     },
     {
       "description": "npm dev tools: same as the Composer ones, in a separate MR, because Renovate takes a branch's settings from its first update.",
@@ -86,10 +104,33 @@
       ],
       "matchUpdateTypes": ["major", "minor", "patch"],
       "enabled": true,
-      "groupName": "dev tools (npm)",
-      "rangeStrategy": "replace",
+      "groupName": "npm dev tools",
       "minimumReleaseAge": "7 days",
       "schedule": ["* 0-3 1 * *"]
+    },
+    {
+      "description": "Pinned npm dev tools stay exact: an upgrade replaces the version, it never widens to a range.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "typescript",
+        "prettier",
+        "prettier-plugin-tailwindcss",
+        "eslint",
+        "@eslint/js",
+        "typescript-eslint",
+        "@typescript-eslint/parser",
+        "@stylistic/eslint-plugin",
+        "eslint-config-prettier",
+        "eslint-import-resolver-typescript",
+        "eslint-plugin-import",
+        "eslint-plugin-react",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-vue",
+        "vue-eslint-parser",
+        "knip",
+        "@playwright/test"
+      ],
+      "rangeStrategy": "replace"
     }
   ]
 }

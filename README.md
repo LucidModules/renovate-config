@@ -72,7 +72,7 @@ Composer and npm **security fixes only**, no ordinary version bumps:
   Infection, phpat, Scribe, phpinsights, Pest type coverage, TypeScript, Prettier, ESLint and its plugins,
   knip, Playwright) are pinned to **exact versions** in each project, so lock file maintenance never changes
   them and a new rule can't turn the security MR red. They are upgraded in their own MR, one per package
-  manager (*dev tools (Composer)*, *dev tools (npm)*), on the **1st of each month**, once a release is
+  manager (*Composer dev tools*, *npm dev tools*), on the **1st of each month**, once a release is
   **7 days old**; majors get a separate MR. A person fixes any new findings and merges. A security fix for
   one of these tools still comes as a normal security MR after 24 hours. When a project adds such a tool,
   pin it and add its name to the rule in `security.json`.
