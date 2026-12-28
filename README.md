@@ -43,14 +43,31 @@ Keeps pinned `lucidmodules/*` image tags up to date:
 Composer and npm **security fixes only**, no ordinary version bumps:
 
 - checks `composer.lock` and `package-lock.json` against the [OSV](https://osv.dev) advisory database and opens
-  one MR per vulnerable package, updated to the lowest fixed version, labelled `security`, with no cooldown
-  (a known vulnerability shouldn't wait);
+  one MR per vulnerable package, updated to the lowest fixed version, labelled `security`, once that version
+  is **at least 24 hours old**;
 - OSV covers **direct dependencies only**, and it learns about PHP advisories days after Packagist (it copies
   them from the GitHub Advisory Database once GitHub has reviewed them). So **lock file maintenance** runs every
   day before 04:00 UTC: it refreshes both lock files within the existing version constraints and picks up
   fixed releases whether or not OSV knows the advisory yet. The project's daily `composer audit` (Packagist) is
   the alarm;
 - a Maintainer merges both.
+- **waiting times** keep a freshly compromised release out of the lock files; most are found and pulled
+  within hours or days:
+  - **Composer: 24 hours**, in security-fix MRs and in lock file maintenance. PHP libraries handle requests on
+    the live server, so a known hole is the bigger risk. In lock file maintenance the wait is set in each
+    project's `composer.json`, not here: Renovate can't pass an age limit to Composer, but Composer 2.11+
+    enforces its own: `"config": { "policy": { "cooldown": { "period": "24 hours" } } }`. A project without
+    that setting gets **no** Composer wait there.
+  - **npm: 7 days** in lock file maintenance. Renovate runs npm with `--before=<7 days ago>`, so it takes no
+    npm package, direct or indirect, published in the last 7 days. npm gets its own lock file maintenance MR
+    (*npm lock file maintenance*): Renovate takes a branch's settings from its first update, and in a shared
+    branch Composer's would come first, so npm would run without `--before`.
+  - **npm security-fix MRs: 24 hours.** Renovate has one waiting time for all fix MRs
+    (`vulnerabilityAlerts.minimumReleaseAge`, forced over every package rule), and Composer sets it. Such an MR
+    takes the fixed version and whatever npm pulls in with it at 24 hours old. OSV opens them for direct npm
+    dependencies only; review them before merging.
+  - A fix that is too new isn't proposed yet (no branch, no MR). If every unvulnerable Composer version is
+    younger than 24 hours, `composer update` in lock file maintenance fails until one is old enough.
 - turns on the **Dependency Dashboard**: one issue per project, kept up to date by Renovate. It lists advisories
   that have **no fix yet**, and has a checkbox to run lock file maintenance **now** instead of waiting for the next morning
   (tick it, then run the runner pipeline or wait for its next run).
