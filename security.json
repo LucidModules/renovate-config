@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Composer/npm: only vulnerability fixes (OSV, direct dependencies), plus a daily lock file refresh for indirect ones. Waiting times: security-fix MRs 24 hours, npm lock file maintenance 7 days; Composer's 24 hours in lock file maintenance is set in each project's composer.json. See https://github.com/LucidModules/renovate-config",
+  "description": "Composer/npm: only vulnerability fixes (OSV, direct dependencies), plus a daily lock file refresh for indirect ones and a monthly MR for pinned dev tools. Waiting times: security-fix MRs 24 hours, npm lock file maintenance 7 days; Composer's 24 hours in lock file maintenance is set in each project's composer.json. See https://github.com/LucidModules/renovate-config",
   "enabledManagers": ["custom.regex", "composer", "npm"],
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
@@ -34,6 +34,59 @@
       "matchUpdateTypes": ["lockFileMaintenance"],
       "branchTopic": "npm-lock-file-maintenance",
       "commitMessageAction": "npm lock file maintenance"
+    },
+    {
+      "description": "Dev tools pinned to exact versions in the projects (static analysis, formatters, linters, generated-docs checks): their findings change in minor and patch releases, so they are kept out of lock file maintenance and upgraded in their own MR on the 1st of each month, once a release is 7 days old. Majors get a separate MR.",
+      "matchManagers": ["composer"],
+      "matchPackageNames": [
+        "phpstan/phpstan",
+        "larastan/larastan",
+        "rector/rector",
+        "driftingly/rector-laravel",
+        "laravel/pint",
+        "infection/infection",
+        "phpat/phpat",
+        "knuckleswtf/scribe",
+        "nunomaduro/phpinsights",
+        "shipmonk/dead-code-detector",
+        "tomasvotruba/unused-public",
+        "pestphp/pest-plugin-type-coverage"
+      ],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "enabled": true,
+      "groupName": "dev tools (Composer)",
+      "rangeStrategy": "replace",
+      "minimumReleaseAge": "7 days",
+      "schedule": ["* 0-3 1 * *"]
+    },
+    {
+      "description": "npm dev tools: same as the Composer ones, in a separate MR, because Renovate takes a branch's settings from its first update.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "typescript",
+        "prettier",
+        "prettier-plugin-tailwindcss",
+        "eslint",
+        "@eslint/js",
+        "typescript-eslint",
+        "@typescript-eslint/parser",
+        "@stylistic/eslint-plugin",
+        "eslint-config-prettier",
+        "eslint-import-resolver-typescript",
+        "eslint-plugin-import",
+        "eslint-plugin-react",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-vue",
+        "vue-eslint-parser",
+        "knip",
+        "@playwright/test"
+      ],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "enabled": true,
+      "groupName": "dev tools (npm)",
+      "rangeStrategy": "replace",
+      "minimumReleaseAge": "7 days",
+      "schedule": ["* 0-3 1 * *"]
     }
   ]
 }

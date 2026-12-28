@@ -68,6 +68,14 @@ Composer and npm **security fixes only**, no ordinary version bumps:
     dependencies only; review them before merging.
   - A fix that is too new isn't proposed yet (no branch, no MR). If every unvulnerable Composer version is
     younger than 24 hours, `composer update` in lock file maintenance fails until one is old enough.
+- **dev tools** whose findings change in minor and patch releases (PHPStan and its extensions, Rector, Pint,
+  Infection, phpat, Scribe, phpinsights, Pest type coverage, TypeScript, Prettier, ESLint and its plugins,
+  knip, Playwright) are pinned to **exact versions** in each project, so lock file maintenance never changes
+  them and a new rule can't turn the security MR red. They are upgraded in their own MR, one per package
+  manager (*dev tools (Composer)*, *dev tools (npm)*), on the **1st of each month**, once a release is
+  **7 days old**; majors get a separate MR. A person fixes any new findings and merges. A security fix for
+  one of these tools still comes as a normal security MR after 24 hours. When a project adds such a tool,
+  pin it and add its name to the rule in `security.json`.
 - turns on the **Dependency Dashboard**: one issue per project, kept up to date by Renovate. It lists advisories
   that have **no fix yet**, and has a checkbox to run lock file maintenance **now** instead of waiting for the next morning
   (tick it, then run the runner pipeline or wait for its next run).
