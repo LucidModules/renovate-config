@@ -1,11 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Composer/npm: only vulnerability fixes (OSV, direct dependencies), plus a weekly lock file refresh for indirect ones. See https://github.com/LucidModules/renovate-config",
+  "description": "Composer/npm: only vulnerability fixes (OSV, direct dependencies), plus a daily lock file refresh for indirect ones. Waiting times: security-fix MRs 24 hours, npm lock file maintenance 7 days; Composer's 24 hours in lock file maintenance is set in each project's composer.json. See https://github.com/LucidModules/renovate-config",
   "enabledManagers": ["custom.regex", "composer", "npm"],
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "enabled": true,
-    "labels": ["dependencies", "renovate", "security"]
+    "labels": ["dependencies", "renovate", "security"],
+    "minimumReleaseAge": "24 hours"
   },
   "lockFileMaintenance": {
     "enabled": true,
@@ -21,6 +22,18 @@
       "matchManagers": ["composer", "npm"],
       "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest", "bump", "replacement", "rollback"],
       "enabled": false
+    },
+    {
+      "description": "npm lock file maintenance waits 7 days: Renovate passes npm --before=<7 days ago>, so it takes no npm package, direct or indirect, published in the last 7 days. Security-fix MRs use vulnerabilityAlerts.minimumReleaseAge (24 hours) instead: Renovate forces that over every packageRule.",
+      "matchManagers": ["npm"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "npm lock file maintenance gets its own MR. Renovate takes a branch's settings from its first update, and Composer's comes first in a shared lock file maintenance branch, so npm would run without --before.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "branchTopic": "npm-lock-file-maintenance",
+      "commitMessageAction": "npm lock file maintenance"
     }
   ]
 }
