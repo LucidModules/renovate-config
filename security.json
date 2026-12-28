@@ -2,6 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Composer/npm: only vulnerability fixes (OSV, direct dependencies), plus a daily lock file refresh for indirect ones and a monthly MR for pinned dev tools. Waiting times: security-fix MRs 24 hours, npm lock file maintenance 7 days; Composer's 24 hours in lock file maintenance is set in each project's composer.json. See https://github.com/LucidModules/renovate-config",
   "enabledManagers": ["custom.regex", "composer", "npm"],
+  "constraints": {
+    "npm": "^10"
+  },
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "enabled": true,

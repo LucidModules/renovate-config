@@ -80,6 +80,11 @@ Composer and npm **security fixes only**, no ordinary version bumps:
   that have **no fix yet**, and has a checkbox to run lock file maintenance **now** instead of waiting for the next morning
   (tick it, then run the runner pipeline or wait for its next run).
 
+Renovate rebuilds `package-lock.json` with **npm 10** (`constraints.npm`), the npm in the Node 22 images the
+projects build with, so lock files come from the same npm as `npm ci` in CI. npm 12.2.3 refuses tarballs
+bundled inside registry packages (`EALLOWREMOTE`, fixed upstream in npm/cli#9818 but not released), which made
+every npm lock file maintenance fail. Move this together with the projects' Node image.
+
 Renovate downloads PHP/Composer/Node from GitHub to rebuild the lock files, so runners need a github.com token
 (`RENOVATE_GITHUB_COM_TOKEN`). Advisories with no fix are not reported here; the project's audit job does that.
 
